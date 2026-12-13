@@ -3,7 +3,6 @@
 import { domAnimation, LazyMotion } from "motion/react";
 import { Toaster } from "sonner";
 
-import { WaifuProvider } from "~/components/utils/context";
 import { toastOptions } from "~/lib/toast";
 import { ThemeProvider } from "../ui/theme-provider";
 import { Analytics } from "./analytics";
@@ -25,7 +24,7 @@ const Providers: React.FC<ProvidersProps> = ({ children }) => {
           // enableSystem={true}
           // disableTransitionOnChange={true}
         >
-          <WaifuProvider>{children}</WaifuProvider>
+          {children}
           <Toaster {...toastOptions} />
         </ThemeProvider>
       </LazyMotion>

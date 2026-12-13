@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { usePostHog } from "posthog-js/react";
+import { useEffect } from "react";
 
 import { getBaseUrl } from "~/lib";
 import { pageview, webVitals } from "~/lib/gtag";

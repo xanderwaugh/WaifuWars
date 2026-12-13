@@ -9,7 +9,7 @@ export const GA_TRACKING_ID = env.NEXT_PUBLIC_GA_ID;
  */
 export const pageview = (url: string) => {
   if (typeof window === "undefined") return;
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
   if (!window.gtag) return;
 
   // window.gtag("config", GA_TRACKING_ID, {
@@ -38,7 +38,6 @@ export const webVitals = (metric: Metric) => {
 };
 
 export const voteEvent = (selected: number, against: number) => {
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "vote", {
       event_label: "vote",

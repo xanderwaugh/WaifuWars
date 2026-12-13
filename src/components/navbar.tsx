@@ -27,9 +27,11 @@ export const Header: React.FC = () => {
           <li key={item.label}>
             <Link
               href={item.href}
+              aria-current={activeIdx === idx ? "page" : undefined}
               className={cn(
-                "link",
-                activeIdx === idx && "text-nav-active underline",
+                "transition-colors hover:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring motion-reduce:transition-none",
+                activeIdx === idx &&
+                  "text-nav-active underline underline-offset-2",
               )}
             >
               {item.label}

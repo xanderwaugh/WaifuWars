@@ -16,9 +16,14 @@ export const env = createEnv({
    * Will throw if you access these variables on the client.
    */
   server: {
-    DATABASE_URL: z.string().min(1),
-    UPSTASH_REDIS_REST_URL: z.string().url().min(1),
-    UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+    DATABASE_URL: z
+      .url()
+      .refine(
+        (url) => /^postgres(?:ql)?:\/\//.test(url),
+        "DATABASE_URL must be a PostgreSQL URL",
+      ),
+    UPSTASH_REDIS_REST_URL: z.url().optional(),
+    UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   },
   /*
    * Environment variables available on the client (and server).
@@ -26,8 +31,8 @@ export const env = createEnv({
    * 💡 You'll get type errors if these are not prefixed with NEXT_PUBLIC_.
    */
   client: {
-    NEXT_PUBLIC_GA_ID: z.string().default("G-xxxxxxxxxxx"),
-    NEXT_PUBLIC_POSTHOG_KEY: z.string(),
+    NEXT_PUBLIC_GA_ID: z.string().optional(),
+    NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
   },
   /*
    * Due to how Next.js bundles environment variables on Edge and Client,
@@ -43,4 +48,5 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
     NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
   },
+  emptyStringAsUndefined: true,
 });

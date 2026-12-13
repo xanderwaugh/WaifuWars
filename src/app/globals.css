@@ -6,10 +6,10 @@
   /* Custom legacy variables */
   --primary-legacy: #262626;
   --theme: #f3f3f3;
-  --nav-active: oklch(0.63 0.08 5);
+  --nav-active: #c8748b;
 
   /* Light mode (unused since you have dark theme) */
-  --background: oklch(0.07 0 0);
+  --background: #121212;
   --foreground: oklch(0.95 0 0);
   --card: oklch(0.15 0 0);
   --card-foreground: oklch(0.95 0 0);
@@ -21,18 +21,18 @@
   --secondary-foreground: oklch(0.95 0 0);
   --muted: oklch(0.36 0 0);
   --muted-foreground: oklch(0.63 0 0);
-  --accent: oklch(0.65 0.17 160);
+  --accent: #262626;
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.58 0.2 25);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.23 0 0);
   --input: oklch(0.27 0 0);
-  --ring: oklch(0.68 0.17 160);
+  --ring: var(--nav-active);
   --radius: 0.5rem;
 
   /* Dark mode */
   @variant dark {
-    --background: oklch(0.07 0 0);
+    --background: #121212;
     --foreground: oklch(0.95 0 0);
     --card: oklch(0.15 0 0);
     --card-foreground: oklch(0.95 0 0);
@@ -44,17 +44,19 @@
     --secondary-foreground: oklch(0.95 0 0);
     --muted: oklch(0.36 0 0);
     --muted-foreground: oklch(0.63 0 0);
-    --accent: oklch(0.65 0.17 160);
+    --accent: #262626;
     --accent-foreground: oklch(1 0 0);
     --destructive: oklch(0.58 0.2 25);
     --destructive-foreground: oklch(1 0 0);
     --border: oklch(0.23 0 0);
     --input: oklch(0.27 0 0);
-    --ring: oklch(0.68 0.17 160);
+    --ring: var(--nav-active);
   }
 }
 
 @theme inline {
+  --font-scp: var(--font-source-code-pro);
+  --font-montserrat: var(--font-montserrat-family);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,6 +76,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-nav-active: var(--nav-active);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -88,25 +91,12 @@
 }
 
 body {
-  @apply min-h-screen bg-primary font-scp text-white antialiased;
+  @apply min-h-screen bg-background font-scp text-white antialiased;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeSpeed;
   -webkit-text-size-adjust: 100%;
   font-feature-settings: "kern";
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: oklch(0.63 0 0 / 0.2);
-}
-
-::-webkit-scrollbar-thumb {
-  border-radius: 0.75rem;
-  background: oklch(0.45 0 0);
 }
 
 img {
@@ -127,25 +117,29 @@ h5 {
 
 /* Custom Components */
 .ww-page {
-  @apply relative min-h-screen scroll-smooth bg-primary font-scp text-white
-    antialiased;
-}
-
-.btn {
-  @apply relative cursor-pointer rounded-md border border-[#eaeaea] px-10 py-2
-    font-montserrat text-lg font-bold uppercase leading-6 tracking-widest
-    text-white antialiased transition duration-150 ease-out
-    hover:border-slate-500/60 hover:text-slate-500 disabled:cursor-not-allowed
-    disabled:opacity-50;
+  @apply relative min-h-screen scroll-smooth bg-background font-scp text-white antialiased;
 }
 
 .link {
-  @apply text-white antialiased transition-all hover:text-slate-500;
+  @apply cursor-pointer transition-colors motion-reduce:transition-none;
+}
+
+.link:hover,
+.link[aria-pressed="true"] {
+  color: var(--nav-active);
+  text-decoration: underline;
+  text-underline-offset: 0.05em;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .pixelated {
   -ms-interpolation-mode: nearest-neighbor;
   image-rendering: -webkit-optimize-contrast;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: keep browser-specific image rendering fallbacks. */
   image-rendering: -moz-crisp-edges;
   image-rendering: -o-pixelated;
   image-rendering: pixelated;

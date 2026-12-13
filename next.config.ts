@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 import "./src/env";
 
 const config: NextConfig = {
-// * Config
+  // * Config
   reactStrictMode: true,
   poweredByHeader: false,
   generateEtags: false,
@@ -27,7 +27,7 @@ const config: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
- /**
+  /**
    * * Optimize Package Imports
    * @see https://vercel.com/blog/how-we-optimized-package-imports-in-next-js
    */
@@ -44,13 +44,10 @@ const config: NextConfig = {
     ],
   },
 
-  // * Skip ESLint and TypeScript checks on build
-  typescript: { ignoreBuildErrors: true },
-
   /**
    * Posthog Rewrites
    */
-  // eslint-disable-next-line @typescript-eslint/require-await
+
   rewrites: async () => [
     {
       source: "/ingest/static/:path*",

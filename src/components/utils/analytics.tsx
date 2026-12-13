@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-import dynamic from "next/dynamic";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import dynamic from "next/dynamic";
 import { posthog } from "posthog-js";
 import { PostHogProvider } from "posthog-js/react";
+import { useEffect } from "react";
 
 import { env } from "~/env";
 import { GA_TRACKING_ID } from "~/lib/gtag";
@@ -15,6 +15,7 @@ const SuspendedPostHogPageView = dynamic(() => import("./pageview-tracker"), {
 
 const Analytics: React.FC<RootLayoutProps> = ({ children }) => {
   useEffect(() => {
+    if (env.NODE_ENV !== "production" || !env.NEXT_PUBLIC_POSTHOG_KEY) return;
     posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
       api_host: "/ingest",
       ui_host: "https://us.posthog.com",
@@ -25,11 +26,19 @@ const Analytics: React.FC<RootLayoutProps> = ({ children }) => {
 
   if (env.NODE_ENV !== "production") return children;
 
+  const content = (
+    <>
+      {GA_TRACKING_ID && <GoogleAnalytics gaId={GA_TRACKING_ID} />}
+      {children}
+    </>
+  );
+
+  if (!env.NEXT_PUBLIC_POSTHOG_KEY) return content;
+
   return (
     <PostHogProvider client={posthog}>
       <SuspendedPostHogPageView />
-      <GoogleAnalytics gaId={GA_TRACKING_ID} />
-      {children}
+      {content}
     </PostHogProvider>
   );
 };

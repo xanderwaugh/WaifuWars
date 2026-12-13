@@ -1,22 +1,22 @@
 import "./globals.css";
 
 import type { NextWebVitalsMetric } from "next/app";
-import { Suspense } from "react";
 import { Montserrat, Source_Code_Pro } from "next/font/google";
+import { Suspense } from "react";
 
 import { Providers } from "~/components/utils/providers";
 import { TWIndicator } from "~/components/utils/tw-indicator";
 import { cn } from "~/lib/tw";
 
 const mont = Montserrat({
-  variable: "--font-montserrat",
+  variable: "--font-montserrat-family",
   display: "swap",
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["latin"],
 });
 
 const scp = Source_Code_Pro({
-  variable: "--font-scp",
+  variable: "--font-source-code-pro",
   display: "swap",
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["latin"],
@@ -51,7 +51,6 @@ export default RootLayout;
 export { metadata, viewport } from "~/lib/metadata";
 
 export function reportWebVitals(props: NextWebVitalsMetric) {
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (typeof window === "undefined" || !window?.gtag) return;
   const { id, name, label, value } = props;
   window.gtag("event", name, {

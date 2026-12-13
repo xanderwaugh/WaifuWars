@@ -5,7 +5,7 @@ import type { NextPage } from "next";
 import { Header } from "~/components/navbar";
 import { Spinner } from "~/components/spinner";
 
-const Error: NextPage<ErrorPageProps> = ({ error }) => {
+const ErrorPage: NextPage<ErrorPageProps> = ({ error }) => {
   return (
     <div className="flex min-h-screen flex-col items-center justify-between overflow-hidden py-16">
       <div className="flex flex-col items-center justify-center gap-1 pt-8 text-center">
@@ -24,4 +24,4 @@ const Error: NextPage<ErrorPageProps> = ({ error }) => {
   );
 };
 
-export default Error;
+export default ErrorPage;

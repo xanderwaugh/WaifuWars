@@ -1,3 +1,5 @@
+/** biome-ignore-all lint/correctness/noUnusedVariables: this is a types declaration file */
+
 interface RootLayoutProps {
   children: React.ReactNode;
 }
@@ -25,13 +27,6 @@ interface RandomWaifu {
   };
 }
 
-interface Vote {
-  id: string;
-  createdAt: Date;
-  votedForId: number;
-  votedAgainstId: number;
-}
-
 interface Waifu {
   id: number;
   url: string;
@@ -44,24 +39,6 @@ interface Waifu {
   createdAt: Date;
   updatedAt: Date;
 }
-
-interface PrismaWaifusQuery {
-  _count: {
-    VoteFor: number;
-    VoteAgainst: number;
-  };
-  id: number;
-  url?: string;
-  name: string;
-  image: string;
-  imageLarge: string | null;
-  bio: string | null;
-  imageCustom: string | null;
-}
-
-type PrismaWaifuQNoBio = Omit<PrismaWaifusQuery, "bio">;
-
-type WaifusQueryResult = PrismaWaifuQNoBio[];
 
 interface Metric {
   id: string;

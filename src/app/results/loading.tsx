@@ -12,20 +12,17 @@ const Loading: NextPage = () => {
         <h1 className="text-center text-4xl">Results</h1>
 
         <div className="text-center text-lg">
-          Sorted by{" "}
-          <span className="cursor-pointer text-blue-500 underline hover:underline">
-            votes
-          </span>
+          Sorted by <span>win rate</span>
           {" or "}
-          <span className="cursor-pointer text-blue-500 hover:underline">
-            percentage
+          <span className="text-nav-active underline underline-offset-2">
+            votes
           </span>
         </div>
       </div>
 
-      <div className="fixed bottom-10 right-10 z-20 text-9xl">
+      <div className="fixed right-10 bottom-10 z-20">
         <div className="flex h-full items-center justify-center">
-          <Spinner className="size-24 fill-white text-9xl duration-1000 ease-in-out" />
+          <Spinner className="fill-white text-9xl duration-1000 ease-in-out" />
         </div>
       </div>
 

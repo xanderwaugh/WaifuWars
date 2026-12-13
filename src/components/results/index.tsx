@@ -1,24 +1,49 @@
 "use client";
 
-import { Fragment } from "react";
-
-import { useWaifuContext } from "~/components/utils/context";
+import { useState, useSyncExternalStore } from "react";
 import { sortByPerc, sortByVotes } from "~/data/sort";
+import { getLocalStorage, setLocalStorage } from "~/lib/storage";
+import type { LeaderboardCharacter } from "~/server/results";
 import { ResultListing } from "./listing";
 
-interface ResultsProps {
-  waifus?: WaifusQueryResult;
+type Sort = "perc" | "votes";
+
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
 }
 
-// * I want to get the types of the sort functions and use them to generate the sort options
-const typeOfSorts = ["perc", "votes"] as const; // , "test"
+function readSort(): Sort {
+  try {
+    return getLocalStorage<string>("sort", "") === "perc" ? "perc" : "votes";
+  } catch {
+    return "votes";
+  }
+}
 
-const Results: React.FC<ResultsProps> = ({ waifus: initialWaifus }) => {
-  const { sort, setSort } = useWaifuContext();
+export default function Results({
+  waifus,
+}: {
+  waifus: LeaderboardCharacter[];
+}) {
+  const savedSort = useSyncExternalStore<Sort>(
+    subscribeToStorage,
+    readSort,
+    () => "votes",
+  );
+  const [sortOverride, setSort] = useState<Sort>();
+  const sort = sortOverride ?? savedSort;
 
-  const byPerc = sortByPerc(initialWaifus ?? []);
-  const byVotes = sortByVotes(initialWaifus ?? []);
-  // const byTest = sortByTest(initialWaifus);
+  function changeSort(value: Sort) {
+    setSort(value);
+    try {
+      setLocalStorage("sort", value);
+    } catch {
+      // Sorting also works without persistent storage.
+    }
+  }
+
+  const sorted = sort === "perc" ? sortByPerc(waifus) : sortByVotes(waifus);
 
   return (
     <>
@@ -26,62 +51,33 @@ const Results: React.FC<ResultsProps> = ({ waifus: initialWaifus }) => {
         <h1 className="text-center text-4xl">Results</h1>
         <div className="text-center text-lg">
           Sorted by{" "}
-          {typeOfSorts.map((curSort, idx) => (
-            <Fragment key={`${curSort}-${idx.toString()}`}>
-              <span
-                onClick={() => setSort(curSort)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    setSort(curSort);
-                  }
-                }}
-                style={{
-                  textDecoration: sort === curSort ? "underline" : undefined,
-                }}
-                className="cursor-pointer text-blue-500 hover:underline"
-              >
-                {curSort}
-              </span>
-              {idx === typeOfSorts.length - 1 ? "" : " or "}
-            </Fragment>
-          ))}
+          <button
+            type="button"
+            aria-pressed={sort === "perc"}
+            onClick={() => changeSort("perc")}
+            className="text-blue-500 hover:underline aria-pressed:underline"
+          >
+            win rate
+          </button>
+          {" or "}
+          <button
+            type="button"
+            aria-pressed={sort === "votes"}
+            onClick={() => changeSort("votes")}
+            className="text-blue-500 hover:underline aria-pressed:underline"
+          >
+            votes
+          </button>
         </div>
       </div>
 
       <div className="flex w-full items-center justify-center px-4">
         <ul className="flex w-full max-w-2xl flex-col border">
-          {sort === "perc" &&
-            byPerc.map((curWaifu, idx) => (
-              <ResultListing
-                key={`${curWaifu.id.toString()}-perc`}
-                waifu={curWaifu}
-                rank={idx + 1}
-              />
-            ))}
-
-          {sort == "votes" &&
-            byVotes.map((curWaifu, idx) => (
-              <ResultListing
-                key={`${curWaifu.id.toString()}-votes`}
-                waifu={curWaifu}
-                rank={idx + 1}
-              />
-            ))}
-
-          {/* {sort === "test" &&
-            byTest.map((curWaifu, idx) => (
-              <ResultListing
-                key={`${curWaifu.id}-test`}
-                waifu={curWaifu}
-                rank={idx + 1}
-              />
-            ))} */}
+          {sorted.map((waifu, index) => (
+            <ResultListing key={waifu.id} waifu={waifu} rank={index + 1} />
+          ))}
         </ul>
       </div>
     </>
   );
-};
-
-export default Results;
+}

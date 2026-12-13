@@ -1,33 +1,25 @@
-import type { NextRequest } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-const rateLimiter = new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.fixedWindow(20, "10 s"),
-});
+import { env } from "~/env";
 
-const getFingerprint = (req: NextRequest) => {
-  const forwarded = req.headers.get("x-forwarded-for");
-  const ip = forwarded
-    ? // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      (typeof forwarded === "string" ? forwarded : forwarded[0])?.split(/, /)[0]
-    : // : req.ip;
-      req.headers.get("x-real-ip");
-  // : req.socket.remoteAddress;
+const rateLimiter =
+  env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+    ? new Ratelimit({
+        redis: Redis.fromEnv(),
+        limiter: Ratelimit.fixedWindow(20, "10 s"),
+      })
+    : undefined;
 
-  return ip ?? "127.0.0.1";
-};
+export async function ratelimit(headers: Headers, action: "pair" | "vote") {
+  if (!rateLimiter) return true;
 
-export const ratelimit = async (req: NextRequest) => {
-  const ip = getFingerprint(req);
+  const ip =
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headers.get("x-real-ip") ??
+    "unknown";
 
-  console.time("Rate limit");
-
-  const { success, pending } = await rateLimiter.limit(ip);
+  const { success, pending } = await rateLimiter.limit(`${action}:${ip}`);
   await pending;
-
-  console.timeEnd("Rate limit");
-  // * Whether the request may pass(true) or exceeded the limit(false)
   return success;
-};
+}

@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { useDebouncedState } from "@mantine/hooks";
+import { useEffect } from "react";
 
 export const useScrollPosition = () => {
   const [debouncedScroll, setDebouncedScroll] = useDebouncedState<number>(
